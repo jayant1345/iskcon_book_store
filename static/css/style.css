@@ -1823,3 +1823,20 @@ img {
   .hero-book-col .hero-book-seal,
   .hero-book-col .hero-slide-caption { display: none; }
 }
+
+/* ═══════════════ COMBOS IN BOTTOM BAR + FLOATING WHATSAPP ═══════════════ */
+.wa-float { display: none; }
+@media (max-width: 991px) {
+  .mobile-dock-item.dock-combos { color: #0E7490; }
+  .mobile-dock-item.dock-combos.active,
+  .mobile-dock-item.dock-combos:hover { color: var(--saffron); }
+  .wa-float {
+    display: flex; align-items: center; justify-content: center;
+    position: fixed; left: 14px; bottom: 76px; z-index: 1040;
+    width: 50px; height: 50px; border-radius: 50%;
+    background: #25D366; color: #fff; font-size: 1.6rem;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
+  }
+  .wa-float:hover, .wa-float:focus { color: #fff; }
+  .footer-bottom { padding-bottom: 66px; }
+}
