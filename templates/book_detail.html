@@ -121,26 +121,25 @@
         </span>
       </div>
 
-      <!-- Other Language Editions -->
-      {% if other_lang_books %}
+      <!-- Other Editions (paper copy / eBook) -->
+      {% if edition_groups %}
       <div class="mb-3 p-3" style="background:#fff8f0; border:1px solid #f0d9b5; border-radius:10px;">
         <span style="font-size:0.82rem; color:var(--text-muted); font-weight:600; text-transform:uppercase; letter-spacing:0.05em;">
           <i class="bi bi-translate me-1"></i>Also available in
         </span>
-        <div class="d-flex flex-wrap gap-2 mt-2">
-          {% for alt in other_lang_books %}
-          <a href="{{ url_for('book_detail', book_id=alt.id) }}"
-             class="text-decoration-none"
-             title="{{ alt.title }}">
-            <span style="display:inline-block; padding:5px 14px; border-radius:20px;
-                         background:var(--saffron); color:white; font-size:0.85rem; font-weight:600;
-                         transition:opacity .15s;"
-                  onmouseover="this.style.opacity='.8'" onmouseout="this.style.opacity='1'">
-              {{ alt.language }}
+        {% for heading, items in edition_groups %}
+        <div class="mt-2" style="font-size:0.85rem; font-weight:700;">{{ heading }}</div>
+        <div class="d-flex flex-wrap gap-2 mt-1">
+          {% for alt, label in items %}
+          <a href="{{ url_for('book_detail', book_id=alt.id) }}" class="text-decoration-none" title="{{ alt.title }}">
+            <span style="display:inline-block; padding:5px 14px; border-radius:20px; color:white;
+                         background:{{ '#0E7490' if alt.is_ebook else 'var(--saffron)' }}; font-size:0.85rem; font-weight:600;">
+              {{ label }}
             </span>
           </a>
           {% endfor %}
         </div>
+        {% endfor %}
       </div>
       {% endif %}
 

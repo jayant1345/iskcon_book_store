@@ -14,6 +14,7 @@ import csv
 import io
 import base64
 import zipfile
+from collections import Counter
 from datetime import datetime, timedelta
 from functools import wraps
 
@@ -1317,6 +1318,7 @@ BOOK_LANGUAGES = {
     "Bengali": "বাংলা", "Marathi": "मराठी", "Tamil": "தமிழ்", "Telugu": "తెలుగు",
     "Kannada": "ಕನ್ನಡ", "Malayalam": "മലയാളം", "Odia": "ଓଡ଼ିଆ", "Punjabi": "ਪੰਜਾਬੀ",
     "Assamese": "অসমীয়া", "Urdu": "اردو", "Sanskrit": "संस्कृतम्", "Nepali": "नेपाली",
+    "Spanish": "Español",
 }
 CORE_LANGUAGES = ("Gujarati", "Hindi", "English")
 
@@ -1640,23 +1642,52 @@ def customer_has_purchased(customer_id, book_id):
     ).first() is not None
 
 
+def group_editions(books):
+    """[(heading, [(book, label)])] split into paper copies and eBooks. When a language
+    repeats inside a group, the edition name from the title (or the price) is added."""
+    import re
+    order = list(BOOK_LANGUAGES)
+    groups = []
+    for heading, is_ebook in (("📗 Paper Copy", False), ("📱 eBook", True)):
+        items = sorted((b for b in books if bool(b.is_ebook) == is_ebook),
+                       key=lambda b: (order.index(b.language) if b.language in order else len(order), b.title))
+        if not items:
+            continue
+        repeats = Counter(b.language for b in items)
+        labels = []
+        for b in items:
+            label = b.language or "Edition"
+            if repeats[b.language] > 1:
+                found = re.findall(r"\(([^)]*)\)", b.title)
+                note = found[-1] if found else ""
+                note = re.sub(r"(?i)\be[\s_-]?book\b|\b%s\b" % re.escape(label), " ", note.replace("_", " "))
+                note = " ".join(re.sub(r"[—–,-]", " ", note).split())
+                label = f"{label} · {note or '₹%d' % b.price}"
+            labels.append(label)
+        same = Counter(labels)
+        groups.append((heading, [(b, lab if same[lab] == 1 else f"{lab} · ₹{int(b.price)}")
+                                 for b, lab in zip(items, labels)]))
+    return groups
+
+
 @app.route("/book/<int:book_id>")
 def book_detail(book_id):
-    import re
     book    = Book.query.get_or_404(book_id)
     if book.deleted or not book.active:
         abort(404)
     related = Book.query.filter_by(category_id=book.category_id, active=True)\
                         .filter(Book.id != book_id).limit(4).all()
 
-    # Find same book in other languages by stripping trailing "(Language)" from title
-    base_title = re.sub(r'\s*\(\s*[^)]+\)\s*$', '', book.title).strip()
-    other_lang_books = Book.query.filter(
+    # Other editions of the same book (any language, paper or eBook): titles that
+    # share the part before the first "("
+    base_title = book.title.split('(')[0].strip()
+    others = Book.query.filter(
         Book.active == True,
+        Book.deleted == False,
         Book.id != book_id,
         Book.title.ilike(f'{base_title}%'),
-        Book.language != book.language,
-    ).order_by(Book.language).all() if base_title else []
+    ).all() if base_title else []
+    edition_groups = group_editions(others)
 
     # ── Customer reviews ──
     approved_reviews = (Review.query.filter_by(book_id=book_id, approved=True)
@@ -1672,7 +1703,7 @@ def book_detail(book_id):
         can_review = (not my_review) and customer_has_purchased(customer.id, book_id)
 
     return render_template("book_detail.html", book=book, related=related,
-                           other_lang_books=other_lang_books,
+                           edition_groups=edition_groups,
                            approved_reviews=approved_reviews,
                            review_count=review_count, avg_rating=avg_rating,
                            my_review=my_review, can_review=can_review,
