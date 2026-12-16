@@ -56,6 +56,17 @@
     </div>
   </div>
 
+  <!-- Language buttons: pick one language; search, category and sort are kept -->
+  <div class="horizontal-scroll-pills lang-pills mb-2" aria-label="Choose language">
+    {% for lang in [''] + store_languages() %}
+    <a href="{{ url_for('books', language=lang or none, q=query or none, category=active_cat.slug if active_cat else none, sort=sort or none) }}"
+       class="pill-chip {{ 'active' if (language or '') == lang }}"
+       {% if (language or '') == lang %}aria-current="true"{% endif %}>
+      {% if lang %}{{ BOOK_LANGUAGES.get(lang, lang) }}{% else %}All{% endif %}
+    </a>
+    {% endfor %}
+  </div>
+
   <!-- Collapsible search bar -->
   <div class="collapse mb-3" id="searchCollapse">
     <form action="{{ url_for('books') }}" method="get">
