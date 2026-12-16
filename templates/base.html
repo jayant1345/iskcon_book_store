@@ -201,7 +201,7 @@
   <div class="container">
     <div class="row g-4">
       <!-- About -->
-      <div class="col-lg-3 col-md-6">
+      <div class="col-lg-3 col-md-6 ft-about">
         <div class="d-flex align-items-center gap-3 mb-2">
           <img src="{{ url_for('static', filename='images/iskcon_logo.png') }}" alt="ISKCON" style="height:48px; width:auto;">
           <img src="{{ url_for('static', filename='images/bbt_logo.png') }}" alt="BBT" style="height:48px; width:auto; filter:invert(1); mix-blend-mode:screen;">
@@ -211,9 +211,9 @@
           Spreading the wisdom of Vedic literature worldwide. Books by His Divine Grace
           A.C. Bhaktivedanta Swami Prabhupada and other Vaishnava authors.
         </p>
-        <p style="font-size:0.92rem; color:#FEF08A; font-style:italic; margin-top:12px; font-family:'EB Garamond',serif;">
-          "Hare Krishna, Hare Krishna,<br>Krishna Krishna, Hare Hare,<br>
-          Hare Rama, Hare Rama,<br>Rama Rama, Hare Hare"
+        <p class="ft-mantra" style="font-size:0.92rem; color:#FEF08A; font-style:italic; margin-top:12px; font-family:'EB Garamond',serif;">
+          "Hare Krishna, Hare Krishna,<br> Krishna Krishna, Hare Hare,<br>
+          Hare Rama, Hare Rama,<br> Rama Rama, Hare Hare"
         </p>
         <div class="social-icons mt-16" style="margin-top:16px;">
           {% if social_facebook %}
@@ -238,7 +238,7 @@
       </div>
 
       <!-- Quick Links -->
-      <div class="col-lg-2 col-md-6">
+      <div class="col-lg-2 col-md-6 ft-links">
         <h5>Quick Links</h5>
         <a href="{{ url_for('index') }}">🏠 Home</a>
         <a href="{{ url_for('books') }}">📚 All Books</a>
@@ -250,7 +250,7 @@
       </div>
 
       <!-- Categories -->
-      <div class="col-lg-2 col-md-6">
+      <div class="col-lg-2 col-md-6 ft-cats">
         <h5>Categories</h5>
         {% for cat in categories[:6] %}
         <a href="{{ url_for('books', category=cat.slug) }}">{{ cat.icon }} {{ cat.name }}</a>
@@ -258,7 +258,7 @@
       </div>
 
       <!-- Policies -->
-      <div class="col-lg-2 col-md-6">
+      <div class="col-lg-2 col-md-6 ft-policy">
         <h5>Policies</h5>
         <a href="{{ url_for('privacy_policy') }}">Privacy Policy</a>
         <a href="{{ url_for('shipping_policy') }}">Shipping &amp; Return Policy</a>
@@ -266,7 +266,7 @@
       </div>
 
       <!-- Contact -->
-      <div class="col-lg-3 col-md-6">
+      <div class="col-lg-3 col-md-6 ft-contact">
         <h5>Contact Us</h5>
         <p style="font-size:0.88rem; color:#D1E4FF; margin-top:8px;">
           <i class="bi bi-telephone me-2 text-warning"></i>

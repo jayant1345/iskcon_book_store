@@ -1765,3 +1765,46 @@ img {
   .cart-table tbody td:nth-child(3) .qty-control { justify-content: flex-start !important; }
   .cart-table tbody td:nth-child(5) { justify-self: end; }
 }
+
+/* ═══════════════ COMPACT FOOTER ON PHONES ═══════════════ */
+@media (max-width: 767.98px) {
+  .footer-iskcon { padding-top: 20px; margin-top: 28px; }
+  .footer-iskcon .row { --bs-gutter-y: 14px; }
+  .footer-iskcon h5 { font-size: 1rem; margin-bottom: 8px; }
+
+  .footer-iskcon .ft-about { text-align: center; }
+  .footer-iskcon .ft-about > .d-flex { justify-content: center; }
+  .footer-iskcon .ft-about p { font-size: 0.8rem !important; line-height: 1.55 !important; margin-bottom: 0; }
+  .footer-iskcon .ft-mantra { margin-top: 8px !important; }
+  .footer-iskcon .ft-mantra br:nth-of-type(odd) { display: none; }
+  .footer-iskcon .social-icons { margin-top: 10px !important; }
+
+  .footer-iskcon .ft-links,
+  .footer-iskcon .ft-cats,
+  .footer-iskcon .ft-policy { display: grid; gap: 8px; }
+  .footer-iskcon .ft-links  { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .footer-iskcon .ft-cats   { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .footer-iskcon .ft-policy { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .footer-iskcon .ft-links h5,
+  .footer-iskcon .ft-cats h5,
+  .footer-iskcon .ft-policy h5 { grid-column: 1 / -1; margin-bottom: 0; }
+  .footer-iskcon .ft-links a,
+  .footer-iskcon .ft-cats a,
+  .footer-iskcon .ft-policy a {
+    display: flex; align-items: center; justify-content: center; gap: 4px;
+    min-height: 40px; margin: 0; padding: 6px;
+    text-align: center; font-size: 0.8rem; line-height: 1.25;
+    background: rgba(255, 255, 255, 0.07);
+    border: 1px solid rgba(153, 246, 228, 0.22);
+    border-radius: 8px;
+  }
+
+  .footer-iskcon .ft-contact { text-align: center; }
+  .footer-iskcon .ft-contact p { margin: 0 0 4px !important; }
+  .footer-iskcon .ft-contact p a { display: inline; }
+  .footer-iskcon .ft-contact > div { margin-top: 10px !important; }
+  .footer-iskcon .ft-contact .whatsapp-btn { display: inline-flex; justify-content: center; margin-bottom: 0; }
+
+  .footer-divider { margin-top: 16px; }
+  .footer-bottom { padding: 12px 0; font-size: 0.76rem; }
+}
