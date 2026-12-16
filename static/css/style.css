@@ -1808,3 +1808,18 @@ img {
   .footer-divider { margin-top: 16px; }
   .footer-bottom { padding: 12px 0; font-size: 0.76rem; }
 }
+
+/* ═══════════════ HERO BANNER BOOK PHOTO ON PHONES ═══════════════ */
+@media (max-width: 767.98px) {
+  .hero-slide .hero-book-col { order: -1; }
+  .hero-slide-content .row { --bs-gutter-y: 8px; }
+  .hero-slide-content { padding-top: 14px; }
+  .hero-book-col .hero-book-stage { padding: 0; }
+  .hero-book-col .hero-slide-img { max-height: 150px; border-radius: 8px; }
+  .hero-slide-content .hero-slide-badge { margin-bottom: 8px; }
+  .hero-slide-content .d-flex.gap-3 { flex-wrap: nowrap !important; gap: 8px !important; }
+  .hero-slide-content .d-flex.gap-3 > .btn { flex: 1 1 0; padding: 8px 6px !important; font-size: 0.82rem !important; line-height: 1.3; }
+  .hero-book-col .hero-book-aura { width: 200px; height: 200px; }
+  .hero-book-col .hero-book-seal,
+  .hero-book-col .hero-slide-caption { display: none; }
+}
