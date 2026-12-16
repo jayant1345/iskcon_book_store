@@ -3,7 +3,7 @@
 {% block page_title %}Manage Books{% endblock %}
 {% block content %}
 
-<div class="d-flex justify-content-between align-items-center mb-3">
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
     <form class="d-flex gap-2 align-items-center" method="get">
         <input type="text" name="q" class="form-control" placeholder="Search books..." value="{{ query or '' }}" style="width:250px;">
         <button type="submit" class="btn btn-warning"><i class="fas fa-search"></i></button>
@@ -13,7 +13,7 @@
         </a>
         {% endif %}
     </form>
-    <div class="d-flex gap-2">
+    <div class="d-flex flex-wrap gap-2">
         <a href="{{ url_for('export_stock_csv', q=query, tf=title_f, af=author_f, category_id=category_id, lang=lang_filter, fmt=fmt_filter, status=status_filter) }}" class="btn btn-outline-success"
            title="Downloads the books matching your current filters above, with a total/eBook/Paper count summary">
             <i class="fas fa-file-csv me-2"></i>Download Stock CSV
@@ -39,8 +39,19 @@
     </div>
 </div>
 
+<style>
+/* Compact columns so all 12 fit beside the sidebar; if they still don't, the
+   table scrolls in its own box and Actions stays pinned on the right. */
+.books-table-wrap table { font-size: .85rem; }
+.books-table-wrap th, .books-table-wrap td { padding-left: 4px; padding-right: 4px; }
+.books-table-wrap input[name="tf"], .books-table-wrap input[name="af"] { min-width: 90px !important; }
+.books-table-wrap th:last-child, .books-table-wrap td:last-child {
+  position: sticky; right: 0; z-index: 1; box-shadow: -4px 0 6px rgba(0,0,0,.06); }
+.books-table-wrap td:last-child { background: #fff; }
+</style>
+
 <div class="card table-card shadow-sm">
-    <div class="table-responsive">
+    <div class="table-responsive books-table-wrap">
         <form method="get" id="filter-form">
             <input type="hidden" name="q" value="{{ query or '' }}">
         <table class="table table-hover mb-0">
