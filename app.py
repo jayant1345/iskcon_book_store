@@ -1310,6 +1310,30 @@ def customer_login_required(f):
 
 # ── Context processors ──
 
+# Languages a book or combo can be listed in (English name -> name in its own script).
+# To offer another language, add one line here.
+BOOK_LANGUAGES = {
+    "Gujarati": "ગુજરાતી", "Hindi": "हिन्दी", "English": "English",
+    "Bengali": "বাংলা", "Marathi": "मराठी", "Tamil": "தமிழ்", "Telugu": "తెలుగు",
+    "Kannada": "ಕನ್ನಡ", "Malayalam": "മലയാളം", "Odia": "ଓଡ଼ିଆ", "Punjabi": "ਪੰਜਾਬੀ",
+    "Assamese": "অসমীয়া", "Urdu": "اردو", "Sanskrit": "संस्कृतम्", "Nepali": "नेपाली",
+}
+CORE_LANGUAGES = ("Gujarati", "Hindi", "English")
+
+
+def store_languages():
+    """Languages offered in the storefront filters: the three core ones, plus any
+    other language that has at least one active book."""
+    in_use = {r[0] for r in db.session.query(Book.language)
+              .filter(Book.active == True, Book.deleted == False).distinct().all() if r[0]}
+    extra = [l for l in BOOK_LANGUAGES if l in in_use and l not in CORE_LANGUAGES]
+    extra += sorted(in_use - set(BOOK_LANGUAGES))
+    return list(CORE_LANGUAGES) + extra
+
+
+app.jinja_env.globals.update(BOOK_LANGUAGES=BOOK_LANGUAGES, store_languages=store_languages)
+
+
 @app.context_processor
 def inject_globals():
     return {

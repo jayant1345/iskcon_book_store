@@ -161,7 +161,7 @@
         <label class="filter-option">
           <input type="radio" name="language" value="" {{ 'checked' if not language }}> All Languages
         </label>
-        {% for lang in ['Gujarati', 'Hindi', 'English'] %}
+        {% for lang in store_languages() %}
         <label class="filter-option">
           <input type="radio" name="language" value="{{ lang }}" {{ 'checked' if language == lang }}> {{ lang }}
         </label>

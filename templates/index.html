@@ -328,9 +328,10 @@
       </span>
       <div class="horizontal-scroll-pills mb-0 pb-0">
         <a href="{{ url_for('books') }}" class="pill-chip active">All Books</a>
-        <a href="{{ url_for('books', language='Gujarati') }}" class="pill-chip">ગુજરાતી (Gujarati)</a>
-        <a href="{{ url_for('books', language='Hindi') }}" class="pill-chip">हिन्दी (Hindi)</a>
-        <a href="{{ url_for('books', language='English') }}" class="pill-chip">English</a>
+        {% for lang in store_languages() %}
+        {% set native = BOOK_LANGUAGES.get(lang, lang) %}
+        <a href="{{ url_for('books', language=lang) }}" class="pill-chip">{{ native }}{% if native != lang %} ({{ lang }}){% endif %}</a>
+        {% endfor %}
       </div>
     </div>
   </div>

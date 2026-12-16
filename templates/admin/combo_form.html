@@ -28,7 +28,9 @@
         <div class="col-md-3">
           <label class="form-label">Language</label>
           <select name="language" class="form-select">
-            {% for lang in ['English', 'Hindi', 'Gujarati'] %}
+            {% set options = ['English', 'Hindi', 'Gujarati'] + (BOOK_LANGUAGES|list|reject('in', ['English', 'Hindi', 'Gujarati'])|list) %}
+            {% if combo and combo.language and combo.language not in options %}{% set options = options + [combo.language] %}{% endif %}
+            {% for lang in options %}
             <option value="{{ lang }}" {% if combo and combo.language==lang %}selected{% endif %}>{{ lang }}</option>
             {% endfor %}
           </select>
