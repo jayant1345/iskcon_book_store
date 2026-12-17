@@ -58,6 +58,7 @@
             <thead>
                 <!-- Column headers -->
                 <tr>
+                    <th style="width:62px;" title="Order customers see books in the store. Use ⤒ / ▲ / ▼ to move a book.">Order</th>
                     <th style="width:60px;">Image</th>
                     <th>Title</th>
                     <th>Author</th>
@@ -73,6 +74,7 @@
                 </tr>
                 <!-- Filter row -->
                 <tr style="background:#b8860b;">
+                    <td></td>
                     <td></td>
                     <td>
                         <input type="text" name="tf" class="form-control form-control-sm"
@@ -128,7 +130,23 @@
             </thead>
             <tbody>
                 {% for book in books.items %}
+                {% set rank = (books.page - 1) * books.per_page + loop.index %}
                 <tr>
+                    <td class="text-nowrap text-center">
+                        {% if can_reorder %}
+                        <div class="fw-bold text-muted" style="font-size:.7rem;">#{{ rank }}</div>
+                        <div class="btn-group btn-group-sm" role="group" aria-label="Move book">
+                            <button type="submit" form="bookMoveForm" formaction="{{ url_for('admin_move_book', book_id=book.id) }}" name="dir" value="top"
+                                    class="btn btn-outline-warning px-1 py-0" title="Show this book FIRST in the store" {% if rank == 1 %}disabled{% endif %}>⤒</button>
+                            <button type="submit" form="bookMoveForm" formaction="{{ url_for('admin_move_book', book_id=book.id) }}" name="dir" value="up"
+                                    class="btn btn-outline-secondary px-1 py-0" title="Move one place up" {% if rank == 1 %}disabled{% endif %}>▲</button>
+                            <button type="submit" form="bookMoveForm" formaction="{{ url_for('admin_move_book', book_id=book.id) }}" name="dir" value="down"
+                                    class="btn btn-outline-secondary px-1 py-0" title="Move one place down" {% if rank == books.total %}disabled{% endif %}>▼</button>
+                        </div>
+                        {% else %}
+                        <span class="text-muted small" title="Clear the filters to reorder books">—</span>
+                        {% endif %}
+                    </td>
                     <td>
                         <img src="{{ url_for('static', filename='images/books/' + book.image) }}"
                              onerror="this.onerror=null;this.src='{{ url_for('static', filename='images/books/default_book.jpg') }}'"
@@ -213,13 +231,22 @@
                     </td>
                 </tr>
                 {% else %}
-                <tr><td colspan="12" class="text-center py-4 text-muted">No books found. <a href="{{ url_for('admin_add_book') }}">Add one!</a></td></tr>
+                <tr><td colspan="13" class="text-center py-4 text-muted">No books found. <a href="{{ url_for('admin_add_book') }}">Add one!</a></td></tr>
                 {% endfor %}
             </tbody>
         </table>
         </form>
+        {# Standalone form for the order buttons (a form inside the filter form would not work) #}
+        <form id="bookMoveForm" method="POST">
+            <input type="hidden" name="return_to" value="{{ request.full_path }}">
+        </form>
     </div>
 </div>
+{% if can_reorder %}
+<p class="text-muted small mt-2 mb-0">
+    <b>Order:</b> customers see books in this same order in the store. Use <b>⤒</b> to show a book first, <b>▲ ▼</b> to move it one place. New books appear on top until you place them.
+</p>
+{% endif %}
 
 <!-- Pagination -->
 {% if books.pages > 1 %}

@@ -229,6 +229,7 @@ class Book(db.Model):
     publisher      = db.Column(db.String(200), default="The Bhaktivedanta Book Trust")
     stock          = db.Column(db.Integer, default=100)
     featured       = db.Column(db.Boolean, default=False)
+    display_order  = db.Column(db.Integer, nullable=True)   # manual position set from admin Books list (1 = first); NULL = not placed yet
     active         = db.Column(db.Boolean, default=True)
     deleted        = db.Column(db.Boolean, default=False)   # True = moved to Trash
     is_ebook       = db.Column(db.Boolean, default=False)
@@ -1251,6 +1252,18 @@ def cart_totals():
 
 # ── Admin auth ──
 
+def book_display_order():
+    """The one order books are shown in — store 'Recommended', home Featured
+    row and the admin Manage Books list all use it.
+    1) books not yet placed by the admin (new books) first, newest first;
+    2) then books in the admin's manual position (display_order);
+    3) ties: starred first, then newest."""
+    return (db.case((Book.display_order == None, 0), else_=1),
+            Book.display_order.asc(),
+            db.case((Book.featured == True, 0), else_=1),
+            Book.created_at.desc(), Book.id.desc())
+
+
 def safe_books_return(value):
     """Only allow redirecting back into /admin/books (with its filters/page
     intact) — falls back to the plain list for anything else or missing."""
@@ -1536,8 +1549,8 @@ Sitemap: https://iskconbooks.in/sitemap.xml
 @app.route("/")
 def index():
     featured_books  = (Book.query.filter_by(featured=True, active=True, deleted=False)
-                       .order_by(Book.created_at.desc()).limit(8).all())
-    new_arrivals    = (Book.query.filter_by(active=True, deleted=False)
+                       .order_by(*book_display_order()).limit(8).all())
+    new_arrivals   = (Book.query.filter_by(active=True, deleted=False)
                        .order_by(Book.created_at.desc()).limit(6).all())
     # Featured combos first, then newest; up to 8 on the home page
     home_combos     = (Combo.query.filter_by(active=True)
@@ -1613,7 +1626,7 @@ def books():
     # Default = same order as the admin Manage Books list:
     # starred (Featured) books first, then newest first.
     sort_map = {
-        "recommended": (db.case((Book.featured == True, 0), else_=1), Book.created_at.desc(), Book.id.desc()),
+        "recommended": book_display_order(),
         "title":      Book.title.asc(),
         "price_low":  Book.price.asc(),
         "price_high": Book.price.desc(),
@@ -4200,9 +4213,11 @@ def admin_books():
         bq = bq.filter(Book.featured == True)
 
     # Same order the store shows by default: starred (Featured) first, then newest
-    bq = bq.order_by(db.case((Book.featured == True, 0), else_=1), Book.created_at.desc(), Book.id.desc())
+    bq = bq.order_by(*book_display_order())
 
     books          = bq.paginate(page=page, per_page=20)
+    # Up/down arrows only make sense on the full, unfiltered list
+    can_reorder    = not (query or category_id or title_f or author_f or lang_filter or fmt_filter or status_filter)
     trash_count    = Book.query.filter_by(deleted=True).count()
     all_categories = Category.query.order_by(Category.sort_order).all()
     active_cat     = Category.query.get(category_id) if category_id else None
@@ -4214,7 +4229,33 @@ def admin_books():
                            active_cat=active_cat, category_id=category_id,
                            title_f=title_f, author_f=author_f,
                            lang_filter=lang_filter, fmt_filter=fmt_filter,
-                           status_filter=status_filter, langs=langs)
+                           status_filter=status_filter, langs=langs,
+                           can_reorder=can_reorder)
+
+
+@app.route("/admin/books/<int:book_id>/move", methods=["POST"])
+@admin_required
+def admin_move_book(book_id):
+    """Reorder one book in the list the store follows: top / up / down."""
+    direction = request.form.get("dir", "")
+    books = Book.query.filter_by(deleted=False).order_by(*book_display_order()).all()
+    ids = [b.id for b in books]
+    if book_id not in ids:
+        abort(404)
+    i = ids.index(book_id)
+    if direction == "top" and i > 0:
+        ids.insert(0, ids.pop(i))
+    elif direction == "up" and i > 0:
+        ids[i - 1], ids[i] = ids[i], ids[i - 1]
+    elif direction == "down" and i < len(ids) - 1:
+        ids[i + 1], ids[i] = ids[i], ids[i + 1]
+    by_id = {b.id: b for b in books}
+    for pos, bid in enumerate(ids, start=1):     # number everyone so nothing jumps
+        if by_id[bid].display_order != pos:
+            by_id[bid].display_order = pos
+    db.session.commit()
+    target = url_for("admin_books") if direction == "top" else safe_books_return(request.form.get("return_to"))
+    return redirect(target)
 
 
 @app.route("/admin/books/export-stock-csv")
@@ -6686,6 +6727,7 @@ def init_db():
             ("orders",             "refund_note",                "TEXT"),
             ("orders",             "refund_date",                "TIMESTAMP"),
             ("orders", "gift",               "VARCHAR(100)"),
+            ("books", "display_order", "INTEGER"),
             ("gita_yagna_donations", "distribution", "VARCHAR(10) DEFAULT 'local'"),
             ("gita_yagna_donations", "courier_charge", "FLOAT DEFAULT 0"),
             ("gita_yagna_donations", "parcel_kg", "FLOAT"),
