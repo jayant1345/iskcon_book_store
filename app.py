@@ -1577,7 +1577,7 @@ def books():
     query  = request.args.get("q", "").strip()
     cat    = request.args.get("category", "")
     lang   = request.args.get("language", "")
-    sort   = request.args.get("sort", "title")
+    sort   = request.args.get("sort", "recommended")
     page   = request.args.get("page", 1, type=int)
 
     bq = Book.query.filter_by(active=True)
@@ -1610,13 +1610,17 @@ def books():
     if lang:
         bq = bq.filter_by(language=lang)
 
+    # Default = same order as the admin Manage Books list:
+    # starred (Featured) books first, then newest first.
     sort_map = {
+        "recommended": (db.case((Book.featured == True, 0), else_=1), Book.created_at.desc(), Book.id.desc()),
         "title":      Book.title.asc(),
         "price_low":  Book.price.asc(),
         "price_high": Book.price.desc(),
         "newest":     Book.created_at.desc(),
     }
-    bq = bq.order_by(sort_map.get(sort, Book.title.asc()))
+    order = sort_map.get(sort, sort_map["recommended"])
+    bq = bq.order_by(*order) if isinstance(order, tuple) else bq.order_by(order)
 
     pagination   = bq.paginate(page=page, per_page=12, error_out=False)
     languages    = [r[0] for r in db.session.query(Book.language).filter_by(active=True).distinct().all()]
@@ -4195,7 +4199,8 @@ def admin_books():
     elif status_filter == 'featured':
         bq = bq.filter(Book.featured == True)
 
-    bq = bq.order_by(Book.created_at.desc())
+    # Same order the store shows by default: starred (Featured) first, then newest
+    bq = bq.order_by(db.case((Book.featured == True, 0), else_=1), Book.created_at.desc(), Book.id.desc())
 
     books          = bq.paginate(page=page, per_page=20)
     trash_count    = Book.query.filter_by(deleted=True).count()

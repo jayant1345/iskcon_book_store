@@ -47,6 +47,7 @@
         {% if query %}<input type="hidden" name="q" value="{{ query }}">{% endif %}
         {% if language %}<input type="hidden" name="language" value="{{ language }}">{% endif %}
         <select name="sort" class="form-select form-select-sm" style="width:auto;" onchange="this.form.submit()">
+          <option value="recommended" {{ 'selected' if sort not in ['title','price_low','price_high','newest'] }}>Sort: Recommended</option>
           <option value="title"      {{ 'selected' if sort=='title' }}>Sort: Title A–Z</option>
           <option value="price_low"  {{ 'selected' if sort=='price_low' }}>Sort: Price Low→High</option>
           <option value="price_high" {{ 'selected' if sort=='price_high' }}>Sort: Price High→Low</option>
