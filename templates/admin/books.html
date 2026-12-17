@@ -198,11 +198,11 @@
                         {% endif %}
                     </td>
                     <td>
-                        <form method="POST" action="{{ url_for('toggle_featured', book_id=book.id) }}" class="d-inline">
-                            <button type="submit" class="btn btn-sm {% if book.featured %}btn-warning{% else %}btn-outline-secondary{% endif %}">
-                                {% if book.featured %}<i class="fas fa-star"></i>{% else %}<i class="far fa-star"></i>{% endif %}
-                            </button>
-                        </form>
+                        <button type="submit" form="bookMoveForm" formaction="{{ url_for('toggle_featured', book_id=book.id) }}"
+                                class="btn btn-sm {% if book.featured %}btn-warning{% else %}btn-outline-secondary{% endif %}"
+                                title="{{ 'Remove from' if book.featured else 'Add to' }} Featured Books">
+                            {% if book.featured %}<i class="fas fa-star"></i>{% else %}<i class="far fa-star"></i>{% endif %}
+                        </button>
                     </td>
                     <td>
                         {% if book.active %}
@@ -216,18 +216,16 @@
                             <i class="fas fa-edit"></i>
                         </a>
                         {% if not book.is_ebook %}
-                        <form method="POST" action="{{ url_for('admin_clone_as_ebook', book_id=book.id, return_to=request.full_path) }}" class="d-inline"
-                              onsubmit="return confirm('Clone this book as a new eBook draft? You will just need to upload the eBook file and activate it.');">
-                            <button type="submit" class="btn btn-sm btn-outline-success" title="Clone as eBook — reuses title, author, description, price, image, etc.">
-                                <i class="fas fa-clone"></i>
-                            </button>
-                        </form>
+                        <button type="submit" form="bookMoveForm" formaction="{{ url_for('admin_clone_as_ebook', book_id=book.id, return_to=request.full_path) }}"
+                                onclick="return confirm('Clone this book as a new eBook draft? You will just need to upload the eBook file and activate it.');"
+                                class="btn btn-sm btn-outline-success" title="Clone as eBook — reuses title, author, description, price, image, etc.">
+                            <i class="fas fa-clone"></i>
+                        </button>
                         {% endif %}
-                        <form method="POST" action="{{ url_for('admin_delete_book', book_id=book.id) }}" class="d-inline" onsubmit="return confirm('Remove this book from store?');">
-                            <button type="submit" class="btn btn-sm btn-danger">
-                                <i class="fas fa-trash"></i>
-                            </button>
-                        </form>
+                        <button type="submit" form="bookMoveForm" formaction="{{ url_for('admin_delete_book', book_id=book.id) }}"
+                                onclick="return confirm('Remove this book from store?');" class="btn btn-sm btn-danger">
+                            <i class="fas fa-trash"></i>
+                        </button>
                     </td>
                 </tr>
                 {% else %}
