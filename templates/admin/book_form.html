@@ -146,15 +146,12 @@
                                         <div class="position-relative" style="width:80px;">
                                             <img src="{{ url_for('static', filename='images/books/' + photo.filename) }}"
                                                  style="width:80px;height:100px;object-fit:cover;border-radius:6px;border:1px solid #ddd;">
-                                            <form method="POST"
-                                                  action="{{ url_for('admin_delete_book_photo', book_id=book.id, photo_id=photo.id, return_to=return_to) }}"
-                                                  onsubmit="return confirm('Remove this photo?')"
-                                                  class="position-absolute top-0 end-0">
-                                                <button type="submit" class="btn btn-sm btn-danger py-0 px-1" title="Remove photo"
-                                                        style="font-size:0.7rem; border-radius:50%; line-height:1.4;">
-                                                    <i class="fas fa-times"></i>
-                                                </button>
-                                            </form>
+                                            {# Button belongs to a form placed AFTER the main form (nested forms are invalid HTML and broke the Save button) #}
+                                            <button type="submit" form="delPhoto{{ photo.id }}"
+                                                    class="btn btn-sm btn-danger py-0 px-1 position-absolute top-0 end-0" title="Remove photo"
+                                                    style="font-size:0.7rem; border-radius:50%; line-height:1.4;">
+                                                <i class="fas fa-times"></i>
+                                            </button>
                                         </div>
                                         {% endfor %}
                                     </div>
@@ -309,6 +306,13 @@
                         </button>
                     </div>
                 </form>
+                {% if book and book.gallery_images %}
+                {% for photo in book.gallery_images %}
+                <form id="delPhoto{{ photo.id }}" method="POST"
+                      action="{{ url_for('admin_delete_book_photo', book_id=book.id, photo_id=photo.id, return_to=return_to) }}"
+                      onsubmit="return confirm('Remove this photo?')"></form>
+                {% endfor %}
+                {% endif %}
             </div>
         </div>
     </div>
