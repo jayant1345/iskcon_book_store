@@ -190,7 +190,7 @@ function initSearchAutocomplete(input) {
 }
 
 document.addEventListener('DOMContentLoaded', function () {
-  document.querySelectorAll('input[name="q"]').forEach(initSearchAutocomplete);
+  document.querySelectorAll('input[name="q"][data-book-suggest]').forEach(initSearchAutocomplete);
 });
 </script>
 <script>
