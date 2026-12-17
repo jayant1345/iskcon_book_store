@@ -21,12 +21,25 @@
         .badge-saffron { background: #FF9933; color: white; }
         .table-card { border: none; border-radius: 12px; overflow: hidden; }
         .table-card thead { background: #FF9933; color: white; }
+        .admin-main-wrap { margin-left: 240px; min-width: 0; }
+        .admin-menu-btn, .admin-backdrop { display: none; }
+        /* Phones and tablets: the menu slides in over the page instead of taking 240px of it */
+        @media (max-width: 991.98px) {
+            .sidebar { height: 100vh; height: 100dvh; z-index: 1050; transform: translateX(-100%); transition: transform .25s ease; }
+            .sidebar.open { transform: translateX(0); box-shadow: 0 0 24px rgba(0,0,0,.45); }
+            .admin-main-wrap { margin-left: 0; }
+            .admin-menu-btn { display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; padding: 0; }
+            .admin-backdrop.show { display: block; position: fixed; inset: 0; background: rgba(0,0,0,.45); z-index: 1040; }
+            .topbar { padding: 10px 14px; }
+            .admin-page-pad { padding: 14px !important; }
+        }
     </style>
 </head>
 <body>
 <div class="d-flex">
     <!-- Sidebar -->
-    <nav class="sidebar p-3">
+    <div class="admin-backdrop" id="adminBackdrop"></div>
+    <nav class="sidebar p-3" id="adminSidebar">
         <div class="text-center mb-4 pb-3 border-bottom border-secondary">
             <img src="{{ url_for('static', filename='images/iskcon_logo.png') }}" alt="ISKCON" style="height:64px; width:auto; margin-bottom:8px;">
             <h5 class="text-white mb-0" style="font-family:'Georgia',serif; letter-spacing:0.5px;">{{ store_name }}</h5>
@@ -57,10 +70,11 @@
 
     <!-- Main Content -->
     <!-- min-width:0 lets wide tables scroll inside their own box instead of widening the page under the fixed sidebar -->
-    <div class="flex-grow-1" style="margin-left:240px; min-width:0;">
+    <div class="flex-grow-1 admin-main-wrap">
         <!-- Topbar -->
         <div class="topbar d-flex justify-content-between align-items-center">
-            <div>
+            <div class="d-flex align-items-center gap-2">
+                <button type="button" class="btn btn-outline-secondary admin-menu-btn" id="adminMenuBtn" aria-label="Open menu" aria-controls="adminSidebar" aria-expanded="false"><i class="fas fa-bars"></i></button>
                 <h4 class="mb-0">{% block page_title %}Dashboard{% endblock %}</h4>
             </div>
             <div class="d-flex align-items-center gap-3">
@@ -72,7 +86,7 @@
         </div>
 
         <!-- Page Content -->
-        <div class="p-4">
+        <div class="p-4 admin-page-pad">
             {% with messages = get_flashed_messages(with_categories=true) %}
               {% for cat, msg in messages %}
                 <div class="alert alert-{{ cat }} alert-dismissible fade show" role="alert">
@@ -178,6 +192,22 @@ function initSearchAutocomplete(input) {
 document.addEventListener('DOMContentLoaded', function () {
   document.querySelectorAll('input[name="q"]').forEach(initSearchAutocomplete);
 });
+</script>
+<script>
+(function () {
+  var sb = document.getElementById('adminSidebar'), bd = document.getElementById('adminBackdrop'),
+      btn = document.getElementById('adminMenuBtn');
+  if (!sb || !btn) return;
+  function setOpen(open) {
+    sb.classList.toggle('open', open); bd.classList.toggle('show', open);
+    btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+  }
+  btn.addEventListener('click', function () { setOpen(!sb.classList.contains('open')); });
+  bd.addEventListener('click', function () { setOpen(false); });
+  sb.addEventListener('click', function (e) { if (e.target.closest('a')) setOpen(false); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') setOpen(false); });
+  window.addEventListener('resize', function () { if (window.innerWidth >= 992) setOpen(false); });
+})();
 </script>
 {% block extra_js %}{% endblock %}
 </body>
